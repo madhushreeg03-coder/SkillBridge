@@ -30,3 +30,17 @@ $('#closeChat').onclick=()=>{if(poller)clearInterval(poller);currentChat=null;$(
 async function refreshMessages(){if(!currentChat)return;try{const list=await api(`/chats/${currentChat}/messages`);const el=$('#messages');const old=el.scrollTop,near=el.scrollHeight-el.clientHeight-old<80;el.innerHTML=list.map(m=>`<div class="bubble ${m.senderId===currentUser.id?'mine':''}">${escapeHtml(m.body)}<small>${escapeHtml(m.senderName)} · ${escapeHtml(m.createdAt||'')}</small></div>`).join('')||'<div class="empty">Start the conversation with a friendly hello.</div>';if(near)el.scrollTop=el.scrollHeight}catch(e){toast(e.message);if(poller)clearInterval(poller)}}
 $('#messageForm').onsubmit=async e=>{e.preventDefault();if(!currentChat)return;const input=e.target.elements.body;const body=input.value.trim();if(!body)return;try{await api(`/chats/${currentChat}/messages`,'POST',{body});input.value='';await refreshMessages()}catch(err){toast(err.message)}};
 (async()=>{try{const u=await api('/me');showApp(u)}catch(e){showAuth()}})();
+
+// SkillBridge rule-based learning assistant
+$('#assistantForm').onsubmit=async e=>{
+ e.preventDefault();const input=e.target.elements.question;const question=input.value.trim();if(!question)return;
+ const box=$('#assistantMessages');box.insertAdjacentHTML('beforeend',`<div class="assistant-bubble user"><b>You</b><p>${escapeHtml(question)}</p></div>`);input.value='';
+ const pending=document.createElement('div');pending.className='assistant-bubble bot';pending.textContent='Preparing an answer...';box.appendChild(pending);box.scrollTop=box.scrollHeight;
+ try{const result=await api('/ai/chat','POST',{question});pending.innerHTML=`<b>SkillBridge Assistant</b><p>${escapeHtml(result.answer)}</p>`;}catch(err){pending.textContent=err.message;}box.scrollTop=box.scrollHeight;
+};
+
+// Skill-specific structured learning roadmap
+$('#roadmapForm').onsubmit=async e=>{
+ e.preventDefault();const form=Object.fromEntries(new FormData(e.target));const resultBox=$('#roadmapResult');resultBox.innerHTML='<p class="muted">Creating your roadmap...</p>';
+ try{const plan=await api('/ai/roadmap','POST',form);resultBox.innerHTML=`<h3>${escapeHtml(plan.skill)} learning plan</h3><p class="muted">${escapeHtml(plan.level)} · ${plan.durationDays} suggested days</p><div class="roadmap-steps">${plan.steps.map(step=>`<article class="roadmap-step"><span class="step-number">${step.step}</span><div><b>${escapeHtml(step.topic)}</b><p>${escapeHtml(step.practice)}</p><small>Suggested time: ${step.suggestedDays} days</small></div></article>`).join('')}</div><p class="roadmap-note">${escapeHtml(plan.note)}</p>`;}catch(err){resultBox.textContent=err.message;}
+};
