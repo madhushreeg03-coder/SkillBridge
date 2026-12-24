@@ -4,6 +4,7 @@ import com.sun.net.httpserver.HttpExchange;
 import edu.college.skillshare.Database;
 import edu.college.skillshare.security.*;
 import edu.college.skillshare.service.SkillService;
+import edu.college.skillshare.service.LearningAssistant;
 import java.io.IOException;
 import java.sql.*;
 import java.util.*;
@@ -21,6 +22,8 @@ public class ApiHandler extends HttpHandlerBase {
             if(path.equals("/api/logout")){logout(x);return;}
             Integer uid=user(x);if(uid==null){error(x,401,"Please log in first.");return;}
             if(path.equals("/api/me")){me(x,uid);return;}
+            if(path.equals("/api/ai/chat") && x.getRequestMethod().equals("POST")){ok(x,LearningAssistant.answer(str(body(x),"question")));return;}
+            if(path.equals("/api/ai/roadmap") && x.getRequestMethod().equals("POST")){Map<String,Object>b=body(x);ok(x,LearningAssistant.roadmap(str(b,"skill"),str(b,"level"),str(b,"pace")));return;}
             if(path.equals("/api/skills")&&x.getRequestMethod().equals("GET")){ok(x,skills.browseSkills(uid));return;}
             if(path.equals("/api/skills")&&x.getRequestMethod().equals("POST")){Map<String,Object>b=body(x);String n=str(b,"name"),d=str(b,"description");if(n.length()<2||n.length()>60||d.length()<5||d.length()>500)throw new IllegalArgumentException("Skill name must be 2-60 characters and description 5-500 characters.");skills.addSkill(uid,n,d);ok(x,Map.of("message","Skill posted."));return;}
             if(path.equals("/api/requests")&&x.getRequestMethod().equals("POST")){skills.requestSkill(uid,number(body(x),"skillId"));ok(x,Map.of("message","Request sent privately."));return;}
@@ -31,6 +34,7 @@ public class ApiHandler extends HttpHandlerBase {
             if(path.matches("/api/chats/\\d+/messages")){int id=Integer.parseInt(path.split("/")[3]);if(x.getRequestMethod().equals("GET")){ok(x,skills.messages(uid,id));return;}if(x.getRequestMethod().equals("POST")){String message=str(body(x),"body");if(message.isBlank()||message.length()>1000)throw new IllegalArgumentException("Message must contain 1-1000 characters.");skills.sendMessage(uid,id,message);ok(x,Map.of("message","Message sent."));return;}}
             error(x,404,"Endpoint not found.");
         } catch(IllegalArgumentException e){error(x,400,e.getMessage());}
+          catch(IllegalStateException e){error(x,502,e.getMessage());}
           catch(Exception e){e.printStackTrace();error(x,500,"Server error. Check the terminal for details.");}
     }
     private void register(HttpExchange x)throws Exception{
