@@ -58,3 +58,10 @@ The SQLite file `data/skillshare.db` is created automatically on first startup. 
 
 ## Viva explanation
 "The frontend sends HTTP requests to the Java server. The server checks the session, validates the data and calls service methods. The service uses JDBC PreparedStatements to read or update SQLite. The browser receives JSON and updates the page. Course requests connect the learner, skill and owner. Chat messages are linked to an accepted request, so the server can verify that only the two involved students can read or send messages."
+
+
+## Learning assistant features
+- **SkillBridge Assistant:** a rule-based helper with prepared beginner guidance for Java, Python, web development, SQL/DBMS and study planning.
+- **Learning Roadmap:** creates an ordered skill plan with suggested time and practice tasks for supported skills, plus a general template for other skills.
+- Both endpoints require a logged-in student session: `POST /api/ai/chat` with `{ "question": "..." }` and `POST /api/ai/roadmap` with `{ "skill": "Java", "level": "beginner", "pace": "steady" }`.
+- These features are rule-based, not generative AI. They do not call an external AI provider and need no API key.
