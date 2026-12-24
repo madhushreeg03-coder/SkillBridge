@@ -9,8 +9,10 @@ import java.util.*;
 
 public final class LearningAssistant {
 
-    private static final String MODEL =
-            System.getenv().getOrDefault("GEMINI_MODEL", "gemini-2.5-flash");
+   
+private static final String MODEL =
+        System.getenv().getOrDefault("GEMINI_MODEL", "gemini-3.5-flash-lite");
+ 
 
     private static final HttpClient CLIENT = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(20))
